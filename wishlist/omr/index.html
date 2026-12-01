@@ -127,14 +127,14 @@ detection key  52,256 bytes   (one RLWE key and two packing keys)</code></pre>
           </thead>
           <tbody>
             <tr><th scope="row"><a href="https://eprint.iacr.org/2021/1256">Liu and Tromer, 2021</a></th><td>About $1 for each million messages scanned</td><td>Digest of a few bits for each message scanned. About 20 ms to decode.</td></tr>
-            <tr><th scope="row"><a href="https://eprint.iacr.org/2024/204">PerfOMR, 2024</a></th><td>Describes the 2021 scheme as about 0.1 s for each message. One protocol is 13.8 times faster. The other is about 40 ms for each message.</td><td>The 2021 scheme: about 1 kB for each message and 132 kB for the public keys. In the second protocol, the keys are about 235 times smaller and the message about 1.6 times smaller.</td></tr>
+            <tr><th scope="row"><a href="https://eprint.iacr.org/2024/204">PerfOMR, 2024</a></th><td>Describes prior schemes as about 0.1 s for each message. One protocol is 13.8 times faster. The other is about 40 ms for each message.</td><td>Prior schemes: about 1 kB for each message and 132 kB for the public keys. In the second protocol, the keys are about 235 times smaller and the message about 1.6 times smaller.</td></tr>
             <tr><th scope="row"><a href="https://eprint.iacr.org/2026/910">UnifOMR, 2026</a></th><td>About 25 s for 2<sup>19</sup> messages of 612 bytes. SophOMR needs more than 1,250 s.</td><td>4 MB of communication, against 260 KB for SophOMR. Two rounds between the detector and the client.</td></tr>
           </tbody>
         </table>
       </div>
       <p>
         UnifOMR also shows that an OMR scheme with a property called strong detection-key unlinkability is at least as
-        hard as PIR. Thus, OMR cannot be much cheaper than PIR.
+        hard as PIR. This suggests that OMR cannot be much cheaper than PIR.
       </p>
       <p>
         Each payment pays the cost of a clue: about 1 KB in the Foundation design and 1,249 bytes for an entry in the
