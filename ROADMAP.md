@@ -40,6 +40,7 @@ Zcash has no smart contracts. An app can bind data and rules to shielded notes. 
 /patterns/memo-stones/            Memo stones: a root of memo hashes in a transparent record (experimental)
 /specs/<name>/                    ZIP drafts after review, one for each pattern
 /wishlist/signature-login/        Wishlist page 1: log in with a wallet key
+/wishlist/omr/                   Wishlist page 2: a static address with OMR
 ```
 
 ## Repo layout
