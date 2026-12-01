@@ -404,8 +404,9 @@
           cannot complete their receipts. The authors can see the delay.
         </li>
         <li>
-          <strong>Empty leaves.</strong> The writer can put any hash in a record. Thus, a record of n leaves holds at
-          most 2^⌈log₂ n⌉ real memos, if the verifier limits the length of each path.
+          <strong>Empty leaves.</strong> The writer can put any hash in a record.
+          The verifier must use paths with at most ⌈log₂ n⌉ hashes for a record with n leaves.
+          Thus, the maximum number of real memos is two to the power of ⌈log₂ n⌉.
         </li>
         <li>
           <strong>Copies.</strong> The reader drops a leaf that is equal to a leaf of the open period or of a record.
