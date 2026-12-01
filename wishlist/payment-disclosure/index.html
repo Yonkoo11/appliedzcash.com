@@ -102,9 +102,9 @@ cv, cmu, epk  public values of the output, in the transaction</code></pre>
 
       <h3 id="authority">Which key proves that the sender made the payment</h3>
       <p>
-        <code>ock</code> shows what an output contains. It does not show who sent it. Anyone who knows a note and its
-        <code>ock</code> can give the same disclosure. For the second part, the discloser proves spend authority for at
-        least one input of the transaction.
+        <code>ock</code> shows what an output contains. It does not show who sent it. Anyone who knows an output and its
+        <code>ock</code> can give the same disclosure. Thus, ZIP 311 requires a second part: the discloser proves spend
+        authority for at least one input of the transaction.
       </p>
       <ul>
         <li>For a Sapling input, the discloser makes a spend authority signature with a randomized key and a Sapling spend proof. The signature covers the disclosure message.</li>
@@ -135,7 +135,7 @@ cv, cmu, epk  public values of the output, in the transaction</code></pre>
           <tbody>
             <tr><th scope="row">Incoming viewing key</th><td>Each payment to the account</td><td>No</td><td>All incoming payments</td><td>Exists. Does not show a payment that the account sent.</td></tr>
             <tr><th scope="row">Outgoing viewing key</th><td>Each output the account sent with this key</td><td>No</td><td>All outputs sent with this key</td><td>Exists</td></tr>
-            <tr><th scope="row">Disclosure with <code>ock</code></th><td>One output: recipient, amount, memo</td><td>No, unless a proof of spend authority is attached</td><td>None</td><td>Sapling: ZIP 311 draft. Orchard: PR 1406 for outputs.</td></tr>
+            <tr><th scope="row">Disclosure with <code>ock</code></th><td>One output: recipient, amount, memo</td><td>No</td><td>None</td><td>Output part only. ZIP 311 always adds the proof. PR 1406 is for Orchard outputs.</td></tr>
             <tr><th scope="row"><code>ock</code> with a proof of spend authority</th><td>One output and the right to spend an input</td><td>Yes</td><td>None</td><td>Sapling: ZIP 311 draft. Orchard: not specified.</td></tr>
           </tbody>
         </table>
