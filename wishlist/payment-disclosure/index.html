@@ -81,9 +81,11 @@
 
       <h3 id="output">Which key recovers the output</h3>
       <p>
-        The sender made the output, so the sender can recover it. The wallet derives a key <code>ock</code> from the
-        outgoing viewing key <code>ovk</code> and from public values of the output. The key <code>ock</code> decrypts
-        the sender copy of the output. That copy has the recipient address, the amount and the memo.
+        The sender made the output, so the sender wallet can recover it in two steps. First, the wallet calculates a key
+        <code>ock</code> from the outgoing viewing key <code>ovk</code> and from public values of the output. The key
+        <code>ock</code> decrypts the sender copy of the output. That copy has <code>pk_d</code> (the receiver key)
+        and <code>esk</code> (the ephemeral secret key). Second, the wallet uses these two values to calculate the
+        shared key and to decrypt the recipient copy. That copy has the amount and the memo.
       </p>
       <pre><code>Sapling:  ock = PRF(ovk, cv, cmu, epk)
 Orchard:  ock = PRF(ovk, cv_net, cmx, epk)
@@ -93,8 +95,8 @@ cv, cmu, epk  public values of a Sapling output, in the transaction
 cv_net, cmx, epk  public values of an Orchard action, in the transaction</code></pre>
       <p>
         The wallet gives <code>ock</code> for one output only. The third party decrypts that output and no other
-        output, because each output has its own <code>ock</code>. The wallet does not give <code>ovk</code>: with
-        <code>ovk</code> the third party can find each output that the account sent with it.
+        output, because each output has its own <code>ock</code>. The wallet keeps <code>ovk</code> private. With
+        <code>ovk</code>, the third party can find each output that the wallet sent with it.
       </p>
       <p>
         The sender can make an output with an <code>ovk</code> of ⊥. This means that the output has no recovery key.
@@ -111,7 +113,7 @@ cv_net, cmx, epk  public values of an Orchard action, in the transaction</code><
       <ul>
         <li>For a Sapling input, the discloser makes a spend authority signature with a randomized key and a Sapling spend proof. The disclosure message is under the signature.</li>
         <li>For a transparent input, the discloser signs with the key of the input. ZIP 311 refers to BIP 322 for this, with open TODOs.</li>
-        <li>For an Orchard input, no spec exists. A circuit is necessary for the signature. In the circuit, the randomized key is proved to belong to a note in the transaction. <a href="../signature-login/">Signature login</a> needs the same circuit for the app key signature.</li>
+        <li>For an Orchard input, no spec exists. A circuit is necessary for the signature. In the circuit, the randomized key is proved to belong to a spent note in the transaction. The <a href="../signature-login/">app key signature</a> of Signature login uses a randomized key of the same kind. It has no link to a spent note.</li>
       </ul>
       <p>
         The discloser can also give the sender address. ZIP 304 has a signature by an address for Sapling. An
@@ -120,61 +122,63 @@ cv_net, cmx, epk  public values of an Orchard action, in the transaction</code><
 
       <h3 id="sequence">Sequence</h3>
       <ol>
-        <li>The third party gives the transaction ID and a nonce.</li>
-        <li>The wallet finds the transaction and the output. It derives <code>ock</code> for that output.</li>
-        <li>The wallet makes the disclosure message: the transaction ID, the output index, the nonce and an optional text. For Sapling and transparent inputs, it signs this message and attaches the proof of spend authority. For an Orchard input, no signature exists.</li>
-        <li>The wallet sends <code>ock</code>, the message and the proof of spend authority (if any) to the third party.</li>
+        <li>The third party gives the transaction ID. For an interactive proof, the third party also gives a nonce.</li>
+        <li>The wallet finds the transaction and the output. It calculates <code>ock</code> for that output.</li>
+        <li>The wallet makes the disclosure. It contains the transaction ID, the disclosed outputs with their <code>ock</code>, the proofs of spend authority and a message. The message is empty or holds the nonce. For Sapling and transparent inputs, the wallet signs a hash of the whole unsigned disclosure. For an Orchard input, no signature exists.</li>
+        <li>The wallet sends the signed disclosure to the third party.</li>
         <li>The third party gets the transaction from the chain and decrypts the output with <code>ock</code>.</li>
-        <li>The third party examines the recipient, the amount and the memo. For a Sapling or transparent input, it also examines the proof of spend authority and the nonce. If all are correct, the sender is proved. For an Orchard input, only the output part can be examined. The nonce has no effect, and the disclosure does not show who sent it.</li>
+        <li>The third party examines the recipient, the amount and the memo. For a Sapling or transparent input, it also examines the proof of spend authority and the nonce. Thus, the third party accepts the disclosure if all checks pass. For an Orchard input, the third party can examine the output part only. The nonce has no effect, and the disclosure does not show who sent it.</li>
       </ol>
 
       <h2 id="comparison">Comparison</h2>
       <div class="table-wrap">
         <table class="cost-table compare-table">
           <thead>
-            <tr><th scope="col">Method</th><th scope="col">Shows</th><th scope="col">Shows who sent it</th><th scope="col">Other payments exposed</th><th scope="col">Status</th></tr>
+            <tr><th scope="col">Method</th><th scope="col">Content</th><th scope="col">Sender identified</th><th scope="col">Other payments exposed</th><th scope="col">Status</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Incoming viewing key</th><td>Each payment to the account</td><td>No</td><td>All incoming payments</td><td>Exists. Does not show a payment that the account sent.</td></tr>
-            <tr><th scope="row">Outgoing viewing key</th><td>Each output the account sent with this key</td><td>No</td><td>All outputs sent with this key</td><td>Exists</td></tr>
+            <tr><th scope="row">Incoming viewing key</th><td>Each payment to the account</td><td>No</td><td>All incoming payments</td><td>Exists. Outgoing payments are visible through the outgoing viewing key only.</td></tr>
+            <tr><th scope="row">Outgoing viewing key</th><td>Each output that a wallet sent with this key</td><td>No</td><td>All outputs sent with this key</td><td>Exists</td></tr>
             <tr><th scope="row">Disclosure with <code>ock</code></th><td>One output: recipient, amount, memo</td><td>No</td><td>None</td><td>Output part only. ZIP 311 always adds the proof. PR 1406 is for Orchard and Ironwood outputs.</td></tr>
             <tr><th scope="row"><code>ock</code> with a proof of spend authority</th><td>One output and the right to spend an input</td><td>Yes</td><td>None</td><td>Sapling: ZIP 311 draft. Orchard: not specified.</td></tr>
           </tbody>
         </table>
       </div>
 
-      <h2 id="what-it-shows">What a disclosure shows</h2>
+      <h2 id="what-it-shows">What a verifier learns</h2>
       <p>
-        A correct disclosure shows that the transaction contains an output to this recipient, with this amount and this
-        memo. It does not show that the recipient received value they can spend, or that the discloser controls the
-        sending account. Only the proof of spend authority shows the second fact.
+        A verifier of a correct disclosure learns that the transaction has an output to this recipient, with this
+        amount and this memo. Two facts stay open: whether the recipient can spend the value, and whether the discloser
+        controls the sending wallet. Only the proof of spend authority answers the second fact.
       </p>
       <p>
-        <code>ock</code> is a bearer value for one output. The third party can pass it to others, and each holder can
-        decrypt that output. The nonce and the message are under the signature, so a signature cannot be reused. A signature does not limit
-        the spread of <code>ock</code>. For an Orchard input, no signature exists, and anyone who has <code>ock</code> can resend it. A wallet must tell the user this before it gives <code>ock</code>.
+        <code>ock</code> is a bearer value for one output. Each holder of <code>ock</code> can decrypt that output, and
+        the third party can pass it to others. A verifier refuses an old signature when the nonce is new. Thus, a
+        signature is not reusable, and <code>ock</code> stays shareable. For an Orchard input, no signature exists, and
+        anyone who has <code>ock</code> can resend it. A wallet tells the user this before it gives <code>ock</code>.
       </p>
 
       <h2 id="spec-parts">Parts of a spec</h2>
       <ul>
         <li>
-          <strong>Outputs.</strong> Sapling in ZIP 311. Orchard and Ironwood in PR 1406. The spec must give the
+          <strong>Outputs.</strong> Sapling in ZIP 311. Orchard and Ironwood in PR 1406. The authors of the spec must give the
           version of the note encryption for each pool.
         </li>
         <li>
-          <strong>Proof of spend authority for Orchard.</strong> A circuit and a signature for a randomized key. This is
-          the open part. <a href="../signature-login/">Signature login</a> has the same need.
+          <strong>Proof of spend authority for Orchard.</strong> A circuit and a signature for a randomized key, with a link to a spent note. This is
+          the open part. Signature login has a related randomized key signature.
         </li>
         <li>
-          <strong>Message format.</strong> The fields of the disclosure message and their sequence. A nonce from the
-          verifier is necessary for Sapling and transparent inputs, so that a signature cannot be reused. For Orchard, it has no effect until a spend authority spec exists.
+          <strong>Message format.</strong> The fields of the disclosure and their sequence. A nonce from the
+          verifier is optional in ZIP 311. It is necessary only for an interactive proof, with Sapling or transparent
+          inputs. For Orchard, the nonce has no effect until a spend authority spec exists.
         </li>
         <li>
           <strong>Wallet storage.</strong> A rule for <code>ovk</code>: which payments use a real <code>ovk</code> and
           which use ⊥. The default sets which payments a wallet can disclose later.
         </li>
         <li>
-          <strong>Verifier.</strong> A function that takes the transaction ID and a disclosure, and gives the output
+          <strong>Verifier.</strong> A function that takes the transaction ID and a disclosure. It gives the output
           fields and a result for the proof.
         </li>
       </ul>
