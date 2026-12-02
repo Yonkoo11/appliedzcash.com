@@ -309,7 +309,7 @@ fn check_receipt(memo: &str, path: &[String], record: &str) -> Result<StoneCheck
     let longest = u32::BITS - (u32::from(leaf_count) - 1).leading_zeros();
     if path.len() as u32 > longest {
         return Err(format!(
-            "The path has {} hashes. A record of {leaf_count} leaves allows {longest} or fewer.",
+            "The path has {} hashes. The maximum for {leaf_count} leaves is {longest} hashes.",
             path.len()
         ));
     }
@@ -364,7 +364,7 @@ mod tests {
         let ok = check_receipt(&memo, &[hash(1), hash(2), hash(3)], &record);
         assert!(ok.is_ok());
         let long = check_receipt(&memo, &[hash(1), hash(2), hash(3), hash(4)], &record);
-        assert!(long.err().unwrap().contains("allows 3 or fewer"));
+        assert!(long.err().unwrap().contains("The maximum for 5 leaves is 3 hashes."));
         let one = hex::encode(record_bytes(7, 1, &root));
         assert!(check_receipt(&memo, &[hash(1)], &one).is_err());
         assert!(check_receipt(&memo, &[], &one).is_ok());
