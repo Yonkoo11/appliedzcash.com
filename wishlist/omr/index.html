@@ -30,7 +30,7 @@
     <a class="skip" href="#main">Go to the content</a>
     <header>
       <a class="site-name" href="../../"><svg class="mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.75" /><circle cx="15.25" cy="15.25" r="2.75" /></svg>Applied Zcash</a>
-      <nav><a href="../../#basics">Basics</a> <a href="../../#patterns">Patterns</a> <a href="../../#wishlist">Wishlist</a> <a class="signal" href="https://signal.group/#CjQKIGlpdEugkIjUIm3WGa_6V2Xhi6zEvJGB9UADaU3zNKGCEhCSrRufVMaAncHsqeeBZj_U">Signal</a> <a href="https://github.com/appliedzcash/appliedzcash.com">GitHub</a></nav>
+      <nav><a href="../../#basics">Basics</a> <a href="../../#patterns">Patterns</a> <a href="../../#wishlist">Wishlist</a> <a href="https://github.com/appliedzcash/appliedzcash.com">GitHub</a></nav>
     </header>
     <main id="main">
       <p class="kicker">Wishlist</p>
@@ -40,8 +40,8 @@
         for the wallet. The server does not learn which payments they are.
       </p>
       <p>
-        A static address already works on Zcash today. OMR does not change who can pay the address. It changes how the
-        wallet finds its payments. This page is about that change, its cost and the parts that are not designed.
+        A static address already works on Zcash today. With OMR, a wallet finds its payments in a new way. The set of people who
+        can pay the address stays the same. That change, its cost and the open parts of the design are on this page.
       </p>
 
       <h2 id="necessary-changes">Necessary changes</h2>
@@ -72,8 +72,7 @@
         download all transactions in full to hide this, but the cost is almost the size of the chain.
       </p>
       <p>
-        An address that many senders use does not change this. Shielded outputs to one address do not link to each other
-        on the chain. The leak is in the sync, not in the address.
+        Shielded outputs to one address do not link to each other on the chain. The leak is in the sync with the server.
       </p>
       <p>
         <a href="https://github.com/tachyon-zcash/tachyon/issues/368">Tachyon issue 368</a> shows a second problem. In
@@ -85,14 +84,14 @@
 
       <h2 id="mechanism">Mechanism</h2>
       <p>
-        OMR is from <a href="https://eprint.iacr.org/2021/1256">Liu and Tromer</a>. It uses lattice-based fully
-        homomorphic encryption. The Zcash Foundation described how it can work for Zcash:
+        OMR is from <a href="https://eprint.iacr.org/2021/1256">Liu and Tromer</a>. The scheme is based on lattice-based
+        fully homomorphic encryption. The Zcash Foundation described how it can work for Zcash:
       </p>
       <ol>
         <li>The address has a clue key, in addition to its other keys.</li>
         <li>The sender pays as usual. The transaction also has a clue ciphertext for the recipient, about 1 KB for each shielded output.</li>
         <li>The recipient makes a detection key and gives it to a server. The server cannot read the key.</li>
-        <li>The server scans each clue with the detection key, under encryption. It adds the clues that match into one encrypted digest.</li>
+        <li>The server scans each clue with the detection key, under encryption. The server adds the clues that match into one encrypted digest.</li>
         <li>The recipient decrypts the digest and gets the transactions that are for the wallet.</li>
       </ol>
       <p>
@@ -101,24 +100,23 @@
 
       <h3 id="tachyon-proposal">The Tachyon proposal</h3>
       <p>
-        Issue 368 changes the first-payment tag. It replaces <code>H(ek)</code> with a 32-byte clue field. The field is
-        different in each payment, and only the recipient's secret recognizes it. The clue reuses a value from the
-        ML-KEM ciphertext, so a clue costs a few numbers, not a complete ciphertext. The sizes in the issue:
+        Issue 368 has a new first-payment tag: a 32-byte clue field in place of <code>H(ek)</code>. The field is
+        different in each payment. Only the recipient can recognize it, with a secret. The clue is made from a value of
+        the ML-KEM ciphertext. Thus, a clue adds only a few numbers to the ciphertext. The sizes in the issue:
       </p>
       <pre><code>address         2,368 bytes   (pk 32 + ek 1,184 + ck 1,152)
 entry           1,249 bytes   (marker 1 + field 32 + ciphertext 1,088 + note 128)
 detection key  52,256 bytes   (one RLWE key and two packing keys)</code></pre>
       <p>
-        Its author lists two open questions. The same randomness <code>r</code> makes the ML-KEM ciphertext and the
-        clue, and no paper studies this exact combination. The protection against fake clues ("snake-eye" attacks)
-        is new, and the paper it comes from warns that the obvious Ring-LWE version is not secure. The issue says that
-        nobody outside has reviewed it.
+        Its author lists two open questions. The same randomness <code>r</code> is in the ML-KEM ciphertext and in the
+        clue. No paper studies this combination. The protection against fake clues ("snake-eye" attacks)
+        is new. The paper that it comes from has a warning: the obvious Ring-LWE version is not secure. According to
+        the issue, nobody outside has reviewed it.
       </p>
 
       <h2 id="costs">Costs</h2>
       <p>
-        The papers use different message sizes, parameters and computers. Compare the numbers as orders of size, not
-        as a ranking.
+        The papers have different message sizes, parameters and computers. Read the numbers as orders of size.
       </p>
       <div class="table-wrap">
         <table class="cost-table compare-table">
@@ -127,17 +125,17 @@ detection key  52,256 bytes   (one RLWE key and two packing keys)</code></pre>
           </thead>
           <tbody>
             <tr><th scope="row"><a href="https://eprint.iacr.org/2021/1256">Liu and Tromer, 2021</a></th><td>About $1 for each million messages scanned</td><td>Digest of a few bits for each message scanned. About 20 ms to decode.</td></tr>
-            <tr><th scope="row"><a href="https://eprint.iacr.org/2024/204">PerfOMR, 2024</a></th><td>Describes prior schemes as about 0.1 s for each message. One protocol is 13.8 times faster. The other is about 40 ms for each message.</td><td>Prior schemes: about 1 kB for each message and 132 kB for the public keys. In the second protocol, the keys are about 235 times smaller and the message about 1.6 times smaller.</td></tr>
+            <tr><th scope="row"><a href="https://eprint.iacr.org/2024/204">PerfOMR, 2024</a></th><td>Describes prior schemes as about 0.1 s for each message. One protocol is 13.8 times faster. The other is about 40 ms for each message.</td><td>Prior schemes: about 1 KB for each message and 132 KB for the public keys. In the second protocol, the keys are about 235 times smaller and the message about 1.6 times smaller.</td></tr>
             <tr><th scope="row"><a href="https://eprint.iacr.org/2026/910">UnifOMR, 2026</a></th><td>About 25 s for 2<sup>19</sup> messages of 612 bytes. SophOMR needs more than 1,250 s.</td><td>4 MB of communication, against 260 KB for SophOMR. Two rounds between the detector and the client.</td></tr>
           </tbody>
         </table>
       </div>
       <p>
-        UnifOMR also shows that an OMR scheme with a property called strong detection-key unlinkability is at least as
-        hard as PIR. This suggests that OMR cannot be much cheaper than PIR.
+        UnifOMR has a proof that an OMR scheme with strong detection-key unlinkability is at least as hard as PIR.
+        Thus, OMR is unlikely to be much cheaper than PIR.
       </p>
       <p>
-        Each payment pays the cost of a clue: about 1 KB in the Foundation design and 1,249 bytes for an entry in the
+        Each payment carries a clue. The clue has about 1 KB in the Foundation design. An entry has 1,249 bytes in the
         Tachyon proposal. The wallet pays for the detection key and for the digest. The server pays for the scan. A
         server must do this for each wallet that registers.
       </p>
@@ -153,16 +151,16 @@ detection key  52,256 bytes   (one RLWE key and two packing keys)</code></pre>
             <tr><th scope="row">Compact blocks, then fetch</th><td>The wallet</td><td>Which transactions the wallet fetches, and when</td><td>Nothing</td></tr>
             <tr><th scope="row">OMR</th><td>The server, for the wallet</td><td>That the wallet uses OMR</td><td>A clue, about 1 KB</td></tr>
             <tr><th scope="row">Tachyon tag with PIR</th><td>The wallet, with PIR</td><td>The query, which PIR hides</td><td>A tag. Needs a new address for each sender.</td></tr>
-            <tr><th scope="row">Tachyon clue (issue 368)</th><td>The server, for the wallet</td><td>That the wallet uses OMR</td><td>A clue field of 32 bytes in the entry. Static address.</td></tr>
+            <tr><th scope="row">Tachyon clue (issue 368)</th><td>The server, for the wallet</td><td>That the wallet uses OMR</td><td>A clue field of 32 bytes, in an entry of 1,249 bytes. Static address.</td></tr>
           </tbody>
         </table>
       </div>
 
       <h2 id="limits">Limits</h2>
       <p>
-        The issue lists three limits of its design. <strong>Reactions.</strong> A person can send fake payments to a
+        The issue has three limits of its design. <strong>Reactions.</strong> A person can send fake payments to a
         known address and watch how the recipient reacts. After many checks, this can show the clue secret and thus
-        which first payments are the recipient's. It does not show amounts, and it does not give spend authority.
+        which first payments are the recipient's. The attacker learns no amounts and gets no spend authority.
         <strong>Dishonest servers.</strong> A server can hide payments. It can also add fakes, which makes the reaction
         attack cheaper. <strong>Wrong address.</strong> The sender must be sure that the complete address belongs to the
         recipient.
@@ -180,10 +178,10 @@ detection key  52,256 bytes   (one RLWE key and two packing keys)</code></pre>
         </li>
         <li>
           <strong>Server protocol.</strong> How a wallet registers a detection key, asks for a range of blocks and
-          gets the digest. UnifOMR needs two rounds.
+          gets the digest. UnifOMR has two rounds.
         </li>
         <li>
-          <strong>Protection against fake clues.</strong> A scheme that is not open to snake-eye attacks, with a
+          <strong>Protection against fake clues.</strong> A scheme with protection against snake-eye attacks, with a
           proof or a review.
         </li>
         <li>
@@ -205,7 +203,6 @@ detection key  52,256 bytes   (one RLWE key and two packing keys)</code></pre>
       <p>
         Applied Zcash is a community site. Anyone can propose a pattern. The
         <a href="https://github.com/appliedzcash/appliedzcash.com">source</a> is on GitHub.
-        If you build on Zcash, go to the <a href="https://signal.group/#CjQKIGlpdEugkIjUIm3WGa_6V2Xhi6zEvJGB9UADaU3zNKGCEhCSrRufVMaAncHsqeeBZj_U">Signal group</a>.
       </p>
       <p class="licenses">
         Text: <a href="https://github.com/appliedzcash/appliedzcash.com/blob/main/LICENSE-CC0">CC0 1.0</a>. Code: <a href="https://github.com/appliedzcash/appliedzcash.com/blob/main/LICENSE">0BSD</a>. The demos include
