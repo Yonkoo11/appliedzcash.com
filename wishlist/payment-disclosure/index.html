@@ -124,7 +124,7 @@ cv_net, cmx, epk  public values of an Orchard action, in the transaction</code><
       <ol>
         <li>The third party gives the transaction ID. For an interactive proof, the third party also gives a nonce.</li>
         <li>The wallet finds the transaction and the output. It calculates <code>ock</code> for that output.</li>
-        <li>The wallet makes the disclosure. It contains the transaction ID, the disclosed outputs with their <code>ock</code>, the proofs of spend authority and a message. The message is empty or holds the nonce. For Sapling and transparent inputs, the wallet signs a hash of the whole unsigned disclosure. For an Orchard input, no signature exists.</li>
+        <li>The wallet makes the disclosure. It contains the transaction ID, the disclosed outputs with their <code>ock</code>, the proofs of spend authority and a message. The message is empty or contains the nonce. For a Sapling input, the wallet signs a hash of the whole unsigned disclosure. For a transparent input, the wallet would sign the message with BIP 322, with open TODOs. For Orchard spend authority, no signature spec exists.</li>
         <li>The wallet sends the signed disclosure to the third party.</li>
         <li>The third party gets the transaction from the chain and decrypts the output with <code>ock</code>.</li>
         <li>The third party examines the recipient, the amount and the memo. For a Sapling or transparent input, it also examines the proof of spend authority and the nonce. Thus, the third party accepts the disclosure if all checks pass. For an Orchard input, the third party can examine the output part only. The nonce has no effect, and the disclosure does not show who sent it.</li>
