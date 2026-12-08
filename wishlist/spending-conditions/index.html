@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shielded spending conditions: rules for how a note is spent | Applied Zcash</title>
+    <meta name="description" content="Rules for how a shielded note is spent, such as a payee list and a cap, proved in zero knowledge." />
+    <link rel="canonical" href="https://appliedzcash.com/wishlist/spending-conditions/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Applied Zcash" />
+    <meta property="og:title" content="Shielded spending conditions: rules for how a note is spent" />
+    <meta property="og:description" content="Rules for how a shielded note is spent, such as a payee list and a cap, proved in zero knowledge." />
+    <meta property="og:url" content="https://appliedzcash.com/wishlist/spending-conditions/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content="https://appliedzcash.com/images/og/spending-conditions.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Shielded spending conditions: rules for how a note is spent. Applied Zcash." />
+    <meta name="twitter:image:alt" content="Shielded spending conditions: rules for how a note is spent. Applied Zcash." />
+    <meta name="theme-color" content="#f6f4ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1011" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../../images/mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Shielded spending conditions", "description": "Rules for how a shielded note is spent, such as a payee list and a cap, proved in zero knowledge.", "url": "https://appliedzcash.com/wishlist/spending-conditions/", "inLanguage": "en", "about": {"@type": "Thing", "name": "Zcash", "sameAs": "https://en.wikipedia.org/wiki/Zcash"}, "isPartOf": {"@type": "WebSite", "name": "Applied Zcash", "url": "https://appliedzcash.com/"}, "image": "https://appliedzcash.com/images/og/spending-conditions.png", "author": {"@type": "Organization", "name": "Applied Zcash", "url": "https://appliedzcash.com/"}, "publisher": {"@type": "Organization", "name": "Applied Zcash", "url": "https://appliedzcash.com/", "logo": "https://appliedzcash.com/images/apple-touch-icon.png", "sameAs": ["https://github.com/appliedzcash"]}, "license": "https://creativecommons.org/publicdomain/zero/1.0/"}</script>
+    <link rel="preload" href="../../fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../../styles/main.css" />
+    <script type="module" src="../../scripts/site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Go to the content</a>
+    <header>
+      <a class="site-name" href="../../"><svg class="mark" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.75" /><circle cx="15.25" cy="15.25" r="2.75" /></svg>Applied Zcash</a>
+      <nav><a href="../../basics/">Basics</a> <a href="../../patterns/">Patterns</a> <a href="../../wishlist/">Wishlist</a> <a href="https://github.com/appliedzcash/appliedzcash.com">GitHub</a></nav>
+    </header>
+    <main id="main">
+      <p class="kicker">Wishlist</p>
+      <h1>Shielded spending conditions</h1>
+      <p class="lede">
+        A spending condition is a rule for how a note is spent. An example: the note pays only to addresses
+        on a list, up to a cap. Transparent Zcash has a draft for such rules. Shielded Zcash has no draft.
+      </p>
+      <p>
+        <a href="https://zips.z.cash/zip-0222">ZIP 222</a> (Transparent Zcash Extensions) is a draft for transparent
+        outputs only. This page describes what a shielded version needs and which parts are open. One design has a
+        public forum post and no ZIP. Treat its numbers as claims.
+      </p>
+
+      <h2 id="necessary-changes">Necessary changes</h2>
+      <dl class="terms">
+        <dt>Improves</dt>
+        <dd><a href="../../patterns/threshold-keys/">Threshold keys</a>. There, people enforce the rules. A condition in the proof makes the rules independent of the signers.</dd>
+        <dt>Wallets</dt>
+        <dd>Wallets commit to a condition when the note is made. They prove the condition at each spend. They test each way out of the note before the wallet funds it.</dd>
+        <dt>ZIP</dt>
+        <dd>A new ZIP is necessary for the condition, its commitment and the proof. See <a href="#spec-parts">Parts of a spec</a>.</dd>
+        <dt>Consensus</dt>
+        <dd>Change. The Action statement has a fixed list of facts. The author of the forum proposal says that it needs a network upgrade.</dd>
+        <dt>Status</dt>
+        <dd>Proposal. A ZIP and an audit are open.</dd>
+      </dl>
+
+      <h2 id="problem">Problem</h2>
+      <p>
+        Apps need rules for funds: a list of payees, a cap for each spend, a recovery path, a time limit. Transparent
+        Zcash can express some rules in Bitcoin script. ZIP 222 states that limits on shielded spending are
+        <q>even more restricted</q>.
+      </p>
+      <p>
+        An Orchard Action proves a fixed list of facts. The list is in the
+        <a href="https://zips.z.cash/protocol/protocol.pdf">protocol specification</a>. The old note commitment is
+        correct and in the tree. The nullifier and the value commitment are correct. The spender has spend authority.
+        The address and the new note commitment are correct. The enable flags are set.
+      </p>
+      <p>
+        The owner of a note cannot add a rule to this list.
+      </p>
+      <p>
+        One restriction of this type exists. The flag <code>enableCrossAddress</code> is in the Action statement
+        (<a href="https://zips.z.cash/zip-2006">ZIP 2006</a>, Final). In the Orchard pool, the flag must be 0. Thus,
+        an Action must send its output to the same receiver as the note that it spends. Consensus sets this flag for
+        all notes in the pool. The owner of a note cannot choose it.
+      </p>
+      <p>
+        Today, an app can use <a href="../../patterns/threshold-keys/">threshold keys</a>: any <code>t</code> of
+        <code>n</code> members can sign a spend. The condition is then a policy of the signers. If <code>t</code>
+        members agree, they can send the note to any address. A timelock is also unavailable: the threshold keys page
+        states that <code>nLockTime</code> is in effect only for transactions with transparent inputs.
+      </p>
+
+      <h2 id="mechanism">Mechanism</h2>
+      <h3 id="transparent">Transparent: ZIP 222</h3>
+      <p>
+        An output has a <code>precondition</code>. A spending input has a <code>witness</code>. An extension has a
+        function <code>tze_verify</code>. The function takes the mode, the precondition, the witness and a context
+        object. It returns true if the precondition is met. Each node runs it. Thus, the precondition and the witness
+        are public. For this reason, ZIP 222 does not fit shielded notes.
+      </p>
+      <p>
+        ZIP 222 has the status Draft. The fields <code>tze_in</code> and <code>tze_out</code> are in a new transaction
+        format. No extension is deployed.
+      </p>
+
+      <h3 id="shielded">Shielded: the same split, in zero knowledge</h3>
+      <p>
+        A shielded version keeps the split of ZIP 222. The owner commits to a condition when the note is made.
+        At each spend, the wallet runs the condition on private data and makes a proof that the condition is met. A
+        node examines the proof. The condition, the witness and the result stay hidden from the node.
+      </p>
+      <p>
+        <a href="https://eprint.iacr.org/2018/962">Zexe</a> (2018) is the research design for this. Users run offline
+        computations and make transactions that hide all information about the computation. Anyone can validate a
+        transaction in constant time. In the paper, a transaction has 968 bytes, whatever the computation.
+      </p>
+      <p>
+        <a href="https://forum.zcashcommunity.com/t/59349">Delta Execution Arguments (DEA)</a> are a different design,
+        from one author on the Zcash forum (November 2026). In the idea, a program is bound to an address and runs
+        once for each Action, inside the proof. The author claims:
+      </p>
+      <ul>
+        <li>about 1.1 KB of added proof size;</li>
+        <li>less than 20% extra proving time;</li>
+        <li>a limit of about 200 rows for a program.</li>
+      </ul>
+      <p>
+        The forum post has a second example: a note that pays to one of two committed addresses, with a fee cap.
+        The author says that this example needs 25 to 30 rows. The thread has no proof and no review of the
+        construction. The author says that DEA needs a ZIP, formal proofs and a network upgrade.
+      </p>
+
+      <h3 id="design-points">Design points that decide if it is safe</h3>
+      <p>
+        These points come from replies in the <a href="https://forum.zcashcommunity.com/t/59349">DEA forum thread</a>.
+        They apply to all designs.
+      </p>
+      <ul>
+        <li>
+          <strong>Commit at creation.</strong> A condition chosen at spend time has no protective effect.
+          In a 2-of-3 escrow, two members meet the threshold and can prove under a different program. This attack
+          cannot be prevented by a signature. In <a href="https://zips.z.cash/zip-0244">ZIP 244</a>, the Orchard proofs are in the
+          authorizing data digest. The digest that the signature covers has no proof. Thus, the condition must be
+          bound to the note or to the address.
+        </li>
+        <li>
+          <strong>One format for all Actions.</strong> If only some Actions have a program package, an observer can see
+          which notes have a condition. The notes with a condition then form a smaller anonymity set. A package in each
+          Action fixes this. The package is empty for normal spends. Each Action then has the cost of the package.
+        </li>
+        <li>
+          <strong>Test each exit before funding.</strong> A mistake in a condition leaves the funds locked for good. The
+          wallet proves a test spend on each exit path. The wallet also checks that a spend to an address outside the
+          exits fails.
+        </li>
+        <li>
+          <strong>Time.</strong> A rule such as "refund only after height H" needs the height or <code>nLockTime</code>
+          as an input of the circuit.
+        </li>
+      </ul>
+
+      <h3 id="language">Which language</h3>
+      <p>
+        We found no source that tests which language is easiest to verify formally. A language that is easy to verify
+        has three properties:
+      </p>
+      <ul>
+        <li>Loops have a fixed bound. The circuit has a fixed size, so each loop is unrolled. For this reason, the DEA author expects short loops.</li>
+        <li>The cost of a program is known before it runs.</li>
+        <li>The language has formal semantics, so a tool can check that the circuit matches the language.</li>
+      </ul>
+      <p>
+        <a href="https://arxiv.org/abs/1711.03028">Simplicity</a> for Bitcoin is an example of a language with these
+        properties. It is a typed, functional language with a fixed set of combinators. Loops and recursion are
+        absent. Its semantics are formal, in Coq. The language is not Turing complete. Thus, a tool can find an upper
+        bound for the time and the space of a program before the program runs.
+      </p>
+      <p>
+        The forum poll lists Python, Solidity and BitcoinScript. The DEA author says that programs are in a compiled
+        intermediate form. Thus, many front languages can exist, as for the EVM. The formal work belongs to the small
+        intermediate form and to the circuit that checks it. The front language comes after.
+      </p>
+
+      <h2 id="comparison">Comparison</h2>
+      <div class="table-wrap">
+        <table class="cost-table compare-table">
+          <thead>
+            <tr><th scope="col">Design</th><th scope="col">Condition is</th><th scope="col">Enforced by</th><th scope="col">Shielded notes</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Transparent extension (ZIP 222)</th><td>Public</td><td>Each node</td><td>No</td><td>Draft</td></tr>
+            <tr><th scope="row"><a href="../../patterns/threshold-keys/">Threshold keys</a></th><td>Policy of the signers</td><td><code>t</code> of <code>n</code> members</td><td>Yes</td><td>Experimental pattern. ZIP 312 is a draft.</td></tr>
+            <tr><th scope="row">Public flag (ZIP 2006)</th><td>Public flag, same for all notes</td><td>The proof and consensus</td><td>Yes, with one value for all owners</td><td>Final</td></tr>
+            <tr><th scope="row">Program in the proof (Zexe)</th><td>Hidden</td><td>The proof</td><td>Yes, in a new system</td><td>Research paper</td></tr>
+            <tr><th scope="row">Program in the Action proof (DEA)</th><td>Hidden, as the author claims</td><td>The proof</td><td>Yes, after a network upgrade (author claim)</td><td>Forum proposal. A ZIP is open.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="spec-parts">Parts of a spec</h2>
+      <ul>
+        <li>
+          <strong>Commitment.</strong> Where the condition is bound: in the note, in the address, or in a new field. A
+          third party who pays into a conditional note must know which one. Wallets that restore from a seed must find
+          the note again.
+        </li>
+        <li>
+          <strong>Instruction set.</strong> A small intermediate form with formal semantics and a known cost for each
+          instruction.
+        </li>
+        <li>
+          <strong>Circuit and size.</strong> The change to the Action statement, the added proof size, and the cost of a
+          package in each Action for one format.
+        </li>
+        <li>
+          <strong>Inputs.</strong> The public values that a condition can read: the new address, the amount, the fee, and
+          the height or time.
+        </li>
+        <li>
+          <strong>Wallet checks.</strong> Before funding, each exit decodes to a valid address. No exit belongs to the
+          spender. Each exit is unique. A test proof exists for each exit, and a spend to an address outside the exits
+          fails.
+        </li>
+        <li>
+          <strong>Upgrade rules.</strong> A condition commitment must stay valid after a network upgrade. Otherwise, old
+          conditional notes can be lost.
+        </li>
+      </ul>
+      <nav class="pager" aria-label="Pages">
+        <a class="prev" href="../presigned-transactions/"><span>Previous</span>Presigned transactions</a>
+        <a class="next" href="../payment-disclosure/"><span>Next</span>Payment disclosure</a>
+      </nav>
+      <p class="edit"><a href="https://github.com/appliedzcash/appliedzcash.com/blob/main/wishlist/spending-conditions/index.html">Change this page on GitHub</a></p>
+    </main>
+    <footer>
+      <p>
+        Applied Zcash is a community site. Anyone can propose a pattern. The
+        <a href="https://github.com/appliedzcash/appliedzcash.com">source</a> is on GitHub.
+      </p>
+      <p class="licenses">
+        Text: <a href="https://github.com/appliedzcash/appliedzcash.com/blob/main/LICENSE-CC0">CC0 1.0</a>. Code: <a href="https://github.com/appliedzcash/appliedzcash.com/blob/main/LICENSE">0BSD</a>. The demos include
+        crates under their own licenses: <a href="../../wasm/notices.html">notices</a>.
+      </p>
+    </footer>
+  </body>
+</html>

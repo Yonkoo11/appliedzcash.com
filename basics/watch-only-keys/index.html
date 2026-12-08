@@ -50,15 +50,16 @@
 
       <h2 id="mechanism">Mechanism</h2>
       <figure class="diagram">
-        <svg viewBox="0 0 360 310" role="img" aria-labelledby="fig-wok-title fig-wok-desc">
+        <svg viewBox="0 0 360 380" role="img" aria-labelledby="fig-wok-title fig-wok-desc">
           <title id="fig-wok-title">Each key is made from the key above it</title>
-          <desc id="fig-wok-desc">The spending key is made from the seed with ZIP 32. The full viewing key is made from the spending key. The incoming viewing key is made from the full viewing key.</desc>
+          <desc id="fig-wok-desc">The spending key is made from the seed with ZIP 32. The full viewing key is made from the spending key. The incoming viewing key is made from the full viewing key. The outgoing viewing key is made from the full viewing key.</desc>
           <defs><marker id="fig-wok-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" /></marker></defs>
           <g class="e" marker-end="url(#fig-wok-arrow)">
             <path d="M110 40V68" />
             <path d="M110 100V128" />
             <path d="M110 160V198" />
             <path d="M110 230V268" />
+            <path d="M25 222H12V355H23" />
           </g>
           <rect class="v" x="25" y="10" width="170" height="30" rx="7" />
           <text x="110" y="25">seed</text>
@@ -75,6 +76,9 @@
           <text x="110" y="285">incoming viewing key</text>
           <text class="m start" x="210" y="278">see in</text>
           <text class="m start" x="210" y="294">make addresses</text>
+          <rect class="v" x="25" y="340" width="170" height="30" rx="7" />
+          <text x="110" y="355">outgoing viewing key</text>
+          <text class="m start" x="210" y="355">see out</text>
         </svg>
         <figcaption>The holder of a key can make each key below it, and no key above it.</figcaption>
       </figure>
@@ -91,12 +95,25 @@
             <tr><th scope="row">Spending key</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
             <tr><th scope="row">Full viewing key (UFVK)</th><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
             <tr><th scope="row">Incoming viewing key (UIVK)</th><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td><td class="yes">Yes</td></tr>
+            <tr><th scope="row">Outgoing viewing key (OVK)</th><td class="no">No</td><td class="no">No</td><td class="yes">Yes</td><td class="no">No</td></tr>
           </tbody>
         </table>
       </div>
+      <h2 id="outgoing-viewing-key">Outgoing viewing key</h2>
+      <p>
+        A sender uses the outgoing viewing key (OVK) to decrypt the outputs that it sent. With the OVK, the sender sees:
+      </p>
+      <ul>
+        <li>the recipient of the payment</li>
+        <li>the amount sent</li>
+        <li>the memo field (if any)</li>
+      </ul>
+      <p>
+        The OVK is made from the full viewing key. The OVK is a viewing key. Its scope is the payments out of the account only.
+      </p>
       <p>
         A unified key (<a href="https://zips.z.cash/zip-0316">ZIP 316</a>) is the encoding of a viewing key, like a unified address. The prefix of a UFVK is
-        <code>uview1</code>. The prefix of a UIVK is <code>uivk1</code>. On Testnet, the prefixes are
+        <code>uview1</code>. The prefix of a UIVK is <code>uivk1</code>. The OVK is in the UFVK: a wallet makes the OVK from the Sapling or Orchard part of the UFVK. On Testnet, the prefixes are
         <code>uviewtest1</code> and <code>uivktest1</code>.
       </p>
       <p>Select the smallest key for each task:</p>
@@ -104,13 +121,22 @@
         <li>Keep the seed and the spending key in an offline wallet or a hardware wallet.</li>
         <li>Give the shop server the UIVK. The server makes addresses and finds payments.</li>
         <li>Give an auditor the UFVK. The auditor also sees the payments out of the account.</li>
+        <li>Give the OVK to a server that keeps records of the payments out of the account. The server sees the recipient, the amount and the memo.</li>
       </ol>
 
       <h2 id="limits">Limits</h2>
       <ul>
         <li>
           <strong>All or nothing.</strong> The holder of a viewing key sees all the past and future payments of the account. To show
-          one payment only, use a payment disclosure (<a href="https://zips.z.cash/zip-0311">ZIP 311</a>, draft).
+          one payment only, disclose the note of that payment. For an Orchard-protocol note, give the transaction ID, the bundle,
+          the action index and the receiver of the note. Also give the ephemeral secret key <code>esk</code>. The wallet of the sender gets <code>esk</code> with its outgoing viewing key, unless it sent the payment without one.
+          The wallet of the recipient calculates <code>esk</code> from <code>rseed</code> and ρ
+          (<a href="https://zips.z.cash/zip-0212">ZIP 212</a>, <a href="https://zips.z.cash/zip-2005">ZIP 2005</a>).
+          A verifier decrypts the note with <code>esk</code> and the receiver of the note, then calculates <code>cmx</code> again.
+          See <a href="../../patterns/wallet-native-orders/#record-and-disclosure">Record and disclosure</a> in Wallet-native orders.
+          The verifier sees the receiver, the amount and the memo, and no proof of the sender.
+          For a Sapling output, <a href="https://zips.z.cash/zip-0311">ZIP 311</a> (draft) has a payment disclosure.
+          With it, the sender also proves spend authority for an input.
         </li>
         <li>
           <strong>Permanent access.</strong> A key that you give out stays valid. To stop new access, move the funds to a

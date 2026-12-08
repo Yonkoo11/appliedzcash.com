@@ -48,7 +48,10 @@ Zcash has no smart contracts. An app can bind data and rules to shielded notes. 
 /wishlist/signature-login/        Wishlist page 1: log in with a wallet key
 /wishlist/omr/                    Wishlist page 2: a static address with OMR
 /wishlist/presigned-transactions/ Wishlist page 3: sign now, send later (draft ZIP)
-/wishlist/payment-disclosure/     Wishlist page 4: prove a payment to a third party
+/wishlist/spending-conditions/    Wishlist page 4: shielded spending conditions
+/wishlist/payment-disclosure/     Wishlist page 5: prove a payment to a third party
+/plan/                            Plan your app: a plan prompt with llms-brief.txt, then a check prompt with the cited pages of llms-full.txt
+/llms.txt   /llms-brief.txt   /llms-full.txt   Machine indexes: page summaries, short pages, full pages
 ```
 
 ## Repo layout
@@ -69,7 +72,7 @@ tools/              checks and generators that CI runs
 ## Add a page
 
 1. Copy the header, the footer and the head links of a page in the same section. `tools/check_chrome.py` examines them in CI.
-2. Add the page to its list on the home page. `tools/site_index.py` uses that list for `sitemap.xml`, `llms.txt` and the page order. Also add the page to a group on the hub of its section. If no group fits, add a group.
+2. Add the page to its list on the home page. `tools/site_index.py` uses that list for `sitemap.xml`, `llms.txt`, `llms-brief.txt`, `llms-full.txt` and the page order. Also add the page to a group on the hub of its section. If no group fits, add a group.
 3. Run `tools/og_cards.py` one time. It makes the social card of the page in `images/og/`.
 4. For an experimental pattern, put the Experimental tag on the home page and on the hub. In the warning at the top of the page, write the open item. Then write the condition for the removal of the tag.
 5. If you add a top-level folder, add it to the `cp` line in `.github/workflows/pages.yml`.
@@ -87,7 +90,6 @@ All site text is in ASD-STE100 Simplified Technical English. The rules are in `.
 
 - Breadcrumbs in the JSON-LD of each page, from the section hubs.
 - More wishlist pages: ZIP 68, ZIP 231 memo bundles, ZSAs, and what each one makes possible.
-- Wishlist pages from open issues: shielded spending conditions (#93).
 - A Vale check in CI for STE: sentence length, passive voice and the ASD-STE100 word list.
 - Testnet demos that read and verify only: the wallet of the visitor pays, and the page scans with a published viewing key.
 - A link from each spec page to its `zcash/zips` PR, when the PR exists.

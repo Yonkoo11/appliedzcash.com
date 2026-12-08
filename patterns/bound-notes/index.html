@@ -244,8 +244,13 @@
         published address is public. For a public registry, this is the correct result.
       </p>
       <p>
-        To keep a bound note private, put a secret of 256 bits or more in the fields. Examples are the hash of a secret
-        key and a random blinding value.
+        To keep a record private, put a secret of 256 bits or more in the fields. Examples are the hash of a secret
+        key and a random blinding value. Then a person without the secret cannot guess the record. Thus, the record
+        stays private until a holder of the record shows it. Each holder of an incoming or full viewing key of the
+        recipient can still decrypt the note. A holder of the outgoing viewing key of the sender can also decrypt it.
+        Each of these holders sees <code>rseed</code>, the value and the memo. <code>rseed</code> is a hash of the record. Thus, these holders
+        cannot calculate the fields from <code>rseed</code>. Keep the secret out of the memo. For an example, see
+        <a href="../verified-address/#private-and-public-records">Private and public records</a> in Verified address.
       </p>
 
       <h2 id="cost">Cost</h2>
@@ -264,8 +269,10 @@
         <li>
           <strong>Builders</strong> The transaction builder must accept an <code>rseed</code> from its caller. It must
           also let the caller put the successor in the action in which the predecessor is spent. The
-          <code>orchard</code> crate samples <code>rseed</code> at random. <code>add_output_with_rseed</code> is in a
-          patch. The patch is pending upstream. In a PCZT (<a href="https://zips.z.cash/zip-0374">ZIP 374</a>), the usual <code>rseed</code> field is sufficient
+          <code>orchard</code> crate samples <code>rseed</code> at random. <code>add_output_with_rseed</code> is in the
+          <a href="https://github.com/zcashme/orchard">ZcashMe fork</a> of the crate, with the feature <code>unsafe-zns</code>. The
+          request for the upstream crate is <a href="https://github.com/zcash/orchard/issues/596">zcash/orchard#596</a>.
+          In a PCZT (<a href="https://zips.z.cash/zip-0374">ZIP 374</a>), the usual <code>rseed</code> field is sufficient
           for a bound output.
         </li>
       </ul>
